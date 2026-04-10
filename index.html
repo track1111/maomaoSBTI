@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🐱 猫格测试 SBTI - 15题精选版</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      min-height: 100vh;
+      color: #eee;
+      padding: 20px;
+    }
+    .container { max-width: 700px; margin: 0 auto; }
+    header { text-align: center; padding: 40px 0; }
+    h1 { font-size: 2.5em; margin-bottom: 10px; }
+    .subtitle { color: #888; font-size: 1.1em; }
+    .progress {
+      background: #333;
+      height: 6px;
+      border-radius: 3px;
+      margin-bottom: 30px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      background: linear-gradient(90deg, #ff6b6b, #feca57);
+      height: 100%;
+      transition: width 0.3s ease;
+      width: 0%;
+    }
+    .question-card {
+      background: rgba(255,255,255,0.05);
+      border-radius: 16px;
+      padding: 30px;
+      margin-bottom: 20px;
+    }
+    .question-card { display: none; }
+    .question-card.active { display: block; }
+    .question-num { color: #feca57; font-size: 0.9em; margin-bottom: 10px; }
+    .question-text { font-size: 1.3em; margin-bottom: 25px; line-height: 1.6; }
+    .options { display: flex; flex-direction: column; gap: 12px; }
+    .option {
+      background: rgba(255,255,255,0.08);
+      border: 2px solid transparent;
+      border-radius: 12px;
+      padding: 18px 20px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 1.05em;
+    }
+    .option:hover {
+      background: rgba(255,255,255,0.15);
+      border-color: #feca57;
+    }
+    .result-card { display: none; text-align: center; padding: 40px; }
+    .result-card.active { display: block; }
+    .result-type {
+      font-size: 4em;
+      margin: 20px 0;
+      background: linear-gradient(90deg, #ff6b6b, #feca57, #48dbfb);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .result-name { font-size: 2em; margin-bottom: 10px; }
+    .result-desc {
+      background: rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 25px;
+      margin: 20px 0;
+      text-align: left;
+      line-height: 1.8;
+    }
+    .result-features {
+      background: rgba(255,255,255,0.05);
+      border-radius: 12px;
+      padding: 20px;
+      margin-top: 15px;
+      text-align: left;
+    }
+    .result-features h4 { color: #feca57; margin-bottom: 12px; font-size: 1em; }
+    .feature-list { list-style: none; }
+    .feature-list li {
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      font-size: 0.95em;
+    }
+    .feature-list li:last-child { border-bottom: none; }
+    .feature-list li::before { content: "• "; color: #feca57; }
+    .dimension-result {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 20px 0;
+    }
+    .dim {
+      background: rgba(255,255,255,0.08);
+      border-radius: 8px;
+      padding: 15px 10px;
+      font-size: 0.9em;
+    }
+    .dim-label { color: #888; font-size: 0.8em; }
+    .dim-value { font-size: 1.4em; font-weight: bold; color: #feca57; }
+    .btn {
+      background: linear-gradient(90deg, #ff6b6b, #feca57);
+      border: none;
+      color: #1a1a2e;
+      padding: 15px 40px;
+      border-radius: 30px;
+      font-size: 1.1em;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 20px;
+    }
+    .btn:hover { transform: scale(1.05); }
+    .btn-group { display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; }
+    .intro-card { text-align: center; padding: 50px 20px; }
+    .intro-card h2 { margin: 20px 0; }
+    .intro-card p { color: #aaa; line-height: 1.8; margin-bottom: 30px; }
+    @media (max-width: 500px) { .dimension-result { grid-template-columns: repeat(2, 1fr); } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🐱 猫格测试</h1>
+      <p class="subtitle">SBTI - 15题随机版</p>
+    </header>
+
+    <div class="progress"><div class="progress-bar"></div></div>
+
+    <!-- 引导页 -->
+    <div class="question-card active" id="intro">
+      <div class="intro-card">
+        <h2>你是什么类型的猫？</h2>
+        <p>从30题题库中随机抽取15题<br>基于荣格性格类型理论，结合猫咪行为特征</p>
+        <p style="color:#666;font-size:0.9em">根据你家猫的真实行为选择</p>
+        <button class="btn" onclick="startTest()">开始测试 →</button>
+      </div>
+    </div>
+
+    <script>
+    // 30题题库
+    var allQuestions = [
+      // 社交倾向 E/I (7题)
+      {dim:'E',q:'家里来客人时，你的猫通常：',a:'冲出去求撸，疯狂蹭腿',b:'躲起来不见人'},
+      {dim:'E',q:'带猫出门（用猫包或牵引绳）：',a:'明显兴奋，想往外钻',b:'紧张发抖，想缩回去'},
+      {dim:'E',q:'看到窗外有人经过：',a:'大声嚎叫，试图引起注意',b:'瞥一眼然后继续睡觉'},
+      {dim:'E',q:'和其他猫/狗相处：',a:'主动社交，敢于接近',b:'保持距离甚至哈气'},
+      {dim:'E',q:'你回家时猫的反应：',a:'激动迎接，喵喵叫',b:'抬个头看你一眼'},
+      {dim:'E',q:'遇到新环境（如新家）：',a:'立刻探索巡逻',b:'先躲起来观察'},
+      {dim:'E',q:'你吃东西时猫的反应：',a:'围着转，强行索食',b:'淡定路过或不感兴趣'},
+
+      // 感知方式 S/N (8题)
+      {dim:'S',q:'桌上出现新物品：',a:'立刻扑上去研究',b:'好奇但不敢靠近'},
+      {dim:'S',q:'听到意外声音（如异响）：',a:'立刻进入警戒状态',b:'发呆或继续干饭'},
+      {dim:'S',q:'看到窗外的小鸟/虫子：',a:'极度兴奋，疯狂抓窗',b:'看两眼兴趣全无'},
+      {dim:'S',q:'你拿出新玩具：',a:'立刻扑上来玩',b:'爱答不理'},
+      {dim:'S',q:'家里布局变化（如搬家具）：',a:'立刻发现并检查',b:'完全没感觉'},
+      {dim:'S',q:'发现食物/零食：',a:'立刻冲过去',b:'等会再吃也行'},
+      {dim:'S',q:'听到塑料袋声：',a:'超级激动要吃的',b:'毫无反应'},
+      {dim:'S',q:'遇到前所未见的事物：',a:'充满好奇直接试探',b:'保持警惕后退'},
+
+      // 决策方式 T/F (8题)
+      {dim:'T',q:'猫犯错被抓现行时：',a:'梗着脖子不服',b:'秒变小可怜'},
+      {dim:'T',q:'你吃独食时猫的做法：',a:'直接上手抢',b:'喵喵道德绑架'},
+      {dim:'T',q:'猫与其他猫打架：',a:'分析形势再决定打不打',b:'先凶了再说'},
+      {dim:'T',q:'面对新食物：',a:'先尝一口再决定',b:'闻很久才吃'},
+      {dim:'F',q:'你心情不好时猫的表现：',a:'安静陪在身边',b:'自顾自玩'},
+      {dim:'F',q:'你生病/不舒服时：',a:'变得特别粘人',b:'和平常一样'},
+      {dim:'F',q:'你哭泣时猫的反应：',a:'来安慰你',b:'困惑看着'},
+      {dim:'T',q:'肚子饿时表现：',a:'直接了当要吃的',b:'哼唧撒喵求救'},
+
+      // 生活节奏 J/P (7题)
+      {dim:'J',q:'早上叫醒你的方式：',a:'准时定点踩脸',b:'想啥时候叫啥时候叫'},
+      {dim:'J',q:'猫砂盆脏了：',a:'憋着不上或乱拉',b:'无视接着用'},
+      {dim:'J',q:'吃饭时间：',a:'到点就催，准时干饭',b:'饿了就吃，不急'},
+      {dim:'J',q:'日常活动规律：',a:'相对固定的时间表',b:'随时随地想干嘛干嘛'},
+      {dim:'P',q:'睡觉��点：',a:'看心情换地方',b:'固定几个老位置'},
+      {dim:'P',q:'打碎东西后：',a:'迅速逃离现场',b:'继续干自己的'},
+      {dim:'P',q:'你在家办公时：',a:'想躺哪躺哪',b:'必须在你旁边'}
+    ];
+
+    // 16种性格 - 完整名称 + 描述 + 特点
+    var types = {
+      ISTJ:{n:'体制内猫',d:'极度规律主义猫。吃饭睡觉时间固定，反对一切打破日常的行为。',f:['每天准时等饭','对猫砂盆干净度要求极高','不接受任何计划外的变动','执行力满分']},
+      ISFJ:{n:'粘人小棉袄',d:'只认一个主人，寸步不离。你是它的全世界，它是你的小尾巴。',f:['只信任指定的主人','生病时会一直陪在身边','记得你的作息时间','温柔又忠诚']},
+      INFJ:{n:'忧郁诗人猫',d:'喜欢蹲在窗边望天，眼神里写着故事。表面高冷内心敏感，是只文艺青年猫。',f:['喜欢安静眺望远方','偶尔会深情望着你','内心戏丰富','需要独处空间']},
+      INTJ:{n:'幕后BOSS猫',d:'掌控一切但懒得理你。智商超高，默默观察，偶尔出手纠正你的错误。',f:['冷眼旁观一切','关键时候才出手','IQ超高','表面淡定实则掌控']},
+      ISTP:{n:'理工技术宅',d:'动手能力极强，所有东西都要拆开研究。擅长操作各种物体，拆家能力满分。',f:['研究一切可操作之物','擅长开门开柜子','破坏力与动手能力并存','实干家']},
+      ISFP:{n:'摆烂艺术家',d:'终极享乐主义。哪里舒服往哪躺，怎么舒服怎么来。及时行乐的代表。',f:['哪里舒服躺哪里','天塌下来也要睡觉','今朝有酒今朝醉','拒绝一切麻烦事']},
+      INFP:{n:'文艺emo猫',d:'偶尔深情，大部分时间在睡觉。内心戏丰富，看起来发呆其实在想重要的事情。',f:['喜欢安静思考猫生','有自己的一套价值观','偶尔会情绪化','其实很敏感']},
+      INTP:{n:'拆家哲学家',d:'研究一切然后拆掉。好奇心强，破坏力也强，是只爱好思考的熊孩子。',f:['万物皆可拆','边拆边思考','好奇心杀死猫','理论与破坏并存']},
+      ESTP:{n:'社交悍匪猫',d:'浪得飞起，谁都敢蹭。外面是世界才是它的领地，家里只是食堂。',f:['见到陌生人也不怕','随时准备出门浪','社交能力满分','家里只是食堂']},
+      ESFP:{n:'气氛组组长',d:'家里有它不可能无聊。带动全家节奏，跑酷跳舞拆家全能选手。',f:['精力永远旺盛','走到哪都是焦点','爱好跑酷跳舞','自带BGM']},
+      ENFP:{n:'人来疯猫',d:'家里有猫不够，必须有人。爱好社交，爱好折腾，是只热情的社牛猫。',f: ['看见人就兴奋','爱好凑热闹','表达欲超强','社交NB症']},
+      ENTP:{n:'辩论达人猫',d:'吵架没输过，沟通能力满分。嘴硬心软特别喜欢和人对线。',f:['能动手绝不动口','狡辩能力满分','得理不饶人','其实心软']},
+      ESTJ:{n:'煤老板猫',d:'收保护费是日常。所有东西都得过它的手（包括你的）。家庭地位一目了然。',f:['收编所有财物','必须掌握家中大小事','执行力强','家庭地位最高']},
+      ESFJ:{n:'居委会主任',d:'爱管闲事第一名。家里每个人都归它管，操心命但是暖心。',f:['关心所有家庭成员','喜欢维持秩序','爱张罗闲事','温暖又话唠']},
+      ENFJ:{n:'中央空调猫',d:'对谁都好，但心里最爱的还是你。博爱但有底线，超级会来事。',f:['对所有人和蔼可亲','擅长察言观色','温暖体贴','外热内热']},
+      ENTJ:{n:'喵喵教主',d:'发号施令，全家听令。气场两米八，制定规则并要求执行。猫界的领导者。',f:['制定家庭规则','气场两米八','必须服从它','leader气质']}
+    };
+
+    var questions = []; // 随机抽取的15题
+    var answers = [];
+    var currentQ = 0;
+    var qElements = [];
+
+    // 随机打乱数组
+    function shuffle(arr) {
+      for (var i = arr.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var tmp = arr[i];
+        arr[i] = arr[j];
+        arr[j] = tmp;
+      }
+      return arr;
+    }
+
+    // 初始化 - 随机抽取15题并创建DOM
+    function init() {
+      // 随机抽取15题
+      questions = shuffle(allQuestions.slice()).slice(0, 15);
+      
+      var container = document.getElementById('questions');
+      for (var i = 0; i < questions.length; i++) {
+        var q = questions[i];
+        var div = document.createElement('div');
+        div.className = 'question-card';
+        div.id = 'q' + i;
+        div.innerHTML = '<p class="question-num">第 ' + (i+1) + ' / ' + questions.length + ' 题</p>' +
+          '<p class="question-text">' + q.q + '</p>' +
+          '<div class="options">' +
+          '<div class="option" data-i="' + i + '" data-v="a">' + q.a + '</div>' +
+          '<div class="option" data-i="' + i + '" data-v="b">' + q.b + '</div>' +
+          '</div>';
+        container.appendChild(div);
+        qElements.push(div);
+      }
+      
+      // 绑定点击事件
+      var opts = document.querySelectorAll('.option');
+      for (var j = 0; j < opts.length; j++) {
+        opts[j].addEventListener('click', function() {
+          var idx = parseInt(this.getAttribute('data-i'));
+          var val = this.getAttribute('data-v');
+          answer(idx, val);
+        });
+      }
+    }
+
+    function startTest() {
+      document.getElementById('intro').classList.remove('active');
+      showQ(0);
+    }
+
+    function showQ(index) {
+      // 隐藏所有问题
+      for (var i = 0; i < qElements.length; i++) {
+        qElements[i].classList.remove('active');
+      }
+      // 显示当前问题
+      document.getElementById('q' + index).classList.add('active');
+      
+      // 更新进度
+      var pct = ((index+1) / questions.length) * 100;
+      document.querySelector('.progress-bar').style.width = pct + '%';
+      
+      currentQ = index;
+    }
+
+    function answer(index, val) {
+      answers[index] = val;
+      
+      if (index < questions.length - 1) {
+        showQ(index + 1);
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      // 隐藏所有问题
+      for (var i = 0; i < qElements.length; i++) {
+        qElements[i].classList.remove('active');
+      }
+      
+      document.querySelector('.progress-bar').style.width = '100%';
+      
+      // 计算各维度
+      var dimCount = {E:0, S:0, T:0, J:0};
+      
+      for (var i = 0; i < questions.length; i++) {
+        var dim = questions[i].dim;
+        if (answers[i] === 'a') {
+          dimCount[dim]++;
+        }
+      }
+      
+      // 阈值根据题目数量调整
+      var threshold = Math.ceil(questions.length / 4); // 15题阈值为4
+      var E = dimCount.E >= threshold ? 'E' : 'I';
+      var S = dimCount.S >= threshold ? 'S' : 'N';
+      var T = dimCount.T >= threshold ? 'T' : 'F';
+      var J = dimCount.J >= threshold ? 'J' : 'P';
+      
+      var type = E + S + T + J;
+      var info = types[type] || {n:'独一无二猫',d:'你的猫是独一无二的！',f:['独特的猫']};
+      
+      document.getElementById('resultType').textContent = type;
+      document.getElementById('resultName').textContent = info.n;
+      document.getElementById('resultDesc').textContent = info.d;
+      document.getElementById('dimE').textContent = E;
+      document.getElementById('dimS').textContent = S;
+      document.getElementById('dimT').textContent = T;
+      document.getElementById('dimJ').textContent = J;
+      
+      // 特点列表
+      var featuresHtml = '<ul class="feature-list">';
+      for (var f = 0; f < info.f.length; f++) {
+        featuresHtml += '<li>' + info.f[f] + '</li>';
+      }
+      featuresHtml += '</ul>';
+      document.getElementById('resultFeatures').innerHTML = featuresHtml;
+      
+      document.getElementById('result').classList.add('active');
+    }
+
+    // 页面加载后初始化
+    window.onload = init;
+    </script>
+
+    <!-- 问题容器 -->
+    <div id="questions"></div>
+
+    <!-- 结果页 -->
+    <div class="question-card" id="result">
+      <div class="result-card active">
+        <p class="question-num">测试完成</p>
+        <div class="result-type" id="resultType">???</div>
+        <div class="result-name" id="resultName">等待解析</div>
+        
+        <div class="dimension-result">
+          <div class="dim"><div class="dim-label">社交倾向</div><div class="dim-value" id="dimE">-</div></div>
+          <div class="dim"><div class="dim-label">感知方式</div><div class="dim-value" id="dimS">-</div></div>
+          <div class="dim"><div class="dim-label">决策方式</div><div class="dim-value" id="dimT">-</div></div>
+          <div class="dim"><div class="dim-label">生活节奏</div><div class="dim-value" id="dimJ">-</div></div>
+        </div>
+        
+        <div class="result-desc" id="resultDesc"></div>
+        
+        <div class="result-features" id="resultFeatures">
+          <h4>🐾 特点</h4>
+        </div>
+        
+        <div class="btn-group">
+          <button class="btn" onclick="location.reload()">再做一次</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
